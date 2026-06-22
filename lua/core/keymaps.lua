@@ -1,4 +1,4 @@
-function opts(desc)
+local function opts(desc)
     return { noremap = true, silent = true, desc = desc }
 end
 local map = vim.keymap.set
@@ -21,6 +21,7 @@ map("i", "<C-h>", "<Left>",     opts("Move left"))
 map("i", "<C-l>", "<Right>",    opts("Move right"))
 map("i", "<C-j>", "<Down>",     opts("Move down"))
 map("i", "<C-k>", "<Up>",       opts("Move up"))
+map("i", "<C-BS>", "<C-w>",     opts("Delete word"))
 -----------------------
 
 ----- Terminal Mode -----

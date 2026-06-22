@@ -64,12 +64,12 @@ return {
         lazy = false,
         config = function()
             local capabilities = require("cmp_nvim_lsp").default_capabilities()
-            -- local lspconfig = require("lspconfig")
-            local lspconfig = vim.lsp.config
 
             vim.lsp.config("*", {
                 capabilities = capabilities,
             })
+
+            vim.lsp.set_log_level("WARN")
 
             vim.keymap.set("n", "K", vim.lsp.buf.hover, { silent = true })
             vim.keymap.set("n", "gD", vim.lsp.buf.declaration, { silent = true })

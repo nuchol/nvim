@@ -1,5 +1,3 @@
-vim.keymap.set("n","<Leader>t", "zen-browser | :TypstPreview<cr>", { noremap = true, silent = true })
-
 return {
     "chomosuke/typst-preview.nvim",
     lazy = false, -- or ft = 'typst'

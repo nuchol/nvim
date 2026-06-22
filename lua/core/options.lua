@@ -42,7 +42,8 @@ opt.expandtab = true
 opt.scrolloff = 8
 opt.updatetime = 250
 
-opt.foldcolumn = "0"
+-- opt.fillchars = 'eob:,fold:,foldopen:,foldsep:,foldinner:,foldclose:'
+opt.foldcolumn = '0'
 opt.foldlevel = 99
 opt.foldlevelstart = 99
 opt.foldenable = true

@@ -1,6 +1,45 @@
+local is_nixos = vim.fn.filereadable("/etc/NIXOS") == 1
+
+local servers = function(capabilities)
+    return {
+        ["lua_ls"] = {
+            capabilities = capabilities,
+
+            settings = {
+                Lua = {
+                    diagnostics = {
+                        globals = { 'vim' },
+                    },
+                },
+            },
+        },
+
+        ["tinymist"] = {
+            capabilities = capabilities,
+            settings = {
+                formatterMode = "typstyle",
+                exportPdf = "never",
+            },
+        },
+
+        ["ts_ls"] = {
+            capabilities = capabilities,
+        },
+
+        ["rust_analyzer"] = {
+            capabilities = capabilities,
+        },
+
+        ["clangd"] = {
+            capabilities = capabilities,
+        },
+    }
+end
+
 return {
     {
         "mason-org/mason.nvim",
+        enabled = not is_nixos,
         cmd = "Mason",
         keys = { { "<leader>cm", "<cmd>Mason<cr>", desc = "Mason" } },
         build = ":MasonUpdate",
@@ -17,16 +56,6 @@ return {
             },
             ui = {
                 border = "rounded",
-            },
-            handlers = {
-                ["tinymist"] = function()
-                    require("lspconfig")["tinymist"].setup({
-                        settings = {
-                            formatterMode = "typstyle",
-                            exportPdf = "never",
-                        },
-                    })
-                end
             },
         },
         config = function(_, opts)
@@ -54,6 +83,7 @@ return {
     },
     {
         "mason-org/mason-lspconfig.nvim",
+        enabled = not is_nixos,
         lazy = false,
         opts = {
             auto_install = true,
@@ -65,11 +95,18 @@ return {
         config = function()
             local capabilities = require("cmp_nvim_lsp").default_capabilities()
 
+            for server, config in pairs(servers(capabilities)) do
+                vim.lsp.config(server, config)
+                vim.lsp.enable(server)
+            end
+
             vim.lsp.config("*", {
                 capabilities = capabilities,
             })
 
-            vim.lsp.set_log_level("WARN")
+            -- vim.lsp.enable("*")
+
+            vim.lsp.log.set_level("WARN")
 
             vim.keymap.set("n", "K", vim.lsp.buf.hover, { silent = true })
             vim.keymap.set("n", "gD", vim.lsp.buf.declaration, { silent = true })
@@ -86,3 +123,4 @@ return {
         end,
     },
 }
+

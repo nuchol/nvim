@@ -45,9 +45,16 @@ return {
 					["<CR>"] = cmp.mapping.confirm({ select = true }), -- Accept currently selected item. Set `select` to `false` to only confirm explicitly selected items.
 				}),
 				sources = cmp.config.sources({
-					{ name = "nvim_lsp" },
+                    {
+                        name = "nvim_lsp",
+                        entry_filter = function(entry, ctx)
+                            -- Return false to hide Text kind suggestions
+                            return require("cmp").lsp.CompletionItemKind.Text ~= entry:get_kind()
+                        end,
+                    },
                     { name = "buffer", max_item_count = 5 },
-                    { name = "path", max_item_count = 3 },
+                    -- { name = "path", max_item_count = 3 },
+                    { name = "path" },
 					{ name = "luasnip", max_item_count = 3 },
                 }),
                 formatting = {

@@ -8,7 +8,7 @@ local servers = function(capabilities)
             settings = {
                 Lua = {
                     diagnostics = {
-                        globals = { 'vim' },
+                        globals = { 'vim', 'hl' },
                     },
                 },
             },
@@ -22,17 +22,12 @@ local servers = function(capabilities)
             },
         },
 
-        ["ts_ls"] = {
-            capabilities = capabilities,
-        },
-
-        ["rust_analyzer"] = {
-            capabilities = capabilities,
-        },
-
-        ["clangd"] = {
-            capabilities = capabilities,
-        },
+        ["ts_ls"] = { capabilities = capabilities, },
+        ["rust_analyzer"] = { capabilities = capabilities, },
+        ["clangd"] = { capabilities = capabilities, },
+        ["pyright"] = { capabilities = capabilities, },
+        ["nixd"] = { capabilities = capabilities, },
+        ["qmlls"] = { capabilities = capabilities, },
     }
 end
 
@@ -103,8 +98,6 @@ return {
             vim.lsp.config("*", {
                 capabilities = capabilities,
             })
-
-            -- vim.lsp.enable("*")
 
             vim.lsp.log.set_level("WARN")
 

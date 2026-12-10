@@ -7,7 +7,25 @@ local map = vim.keymap.set
 map("n", ";", ":", { silent = false, noremap = true })
 
 map("n", "<Esc>", ":noh <CR>", opts("Clear highlights"))
-map("n", "<leader>x", ":bd!<CR>", opts("Close buffer"))
+map("n", "<leader>x", function()
+    local cur = vim.api.nvim_get_current_buf()
+    if vim.bo[cur].modified then
+        vim.notify("Buffer has unsaved changes", vim.log.levels.WARN)
+        return
+    end
+    if #vim.fn.getbufinfo({ buflisted = 1 }) > 1 then
+        vim.cmd("bprevious")
+    else
+        vim.cmd("enew")
+    end
+    -- Point any other windows showing this buffer at the replacement too,
+    -- otherwise :bdelete closes them.
+    local replacement = vim.api.nvim_get_current_buf()
+    for _, win in ipairs(vim.fn.win_findbuf(cur)) do
+        vim.api.nvim_win_set_buf(win, replacement)
+    end
+    vim.cmd("bdelete " .. cur)
+end, opts("Close buffer"))
 
 --- Terminal
 map("n", "<leader>h", ":split | term <CR>",  opts("Opens horisonal terminal"))

@@ -1,47 +1,47 @@
 return {
-    "nvim-treesitter/nvim-treesitter",
-    branch = 'master',
-    lazy = false,
-    priority = 1000,
-    build = ":TSUpdate",
+	"nvim-treesitter/nvim-treesitter",
+	branch = "main",
+	lazy = false,
+	priority = 1000,
+	build = ":TSUpdate",
 
-    config = function()
-        require("nvim-treesitter").setup({
-            ensure_installed = {
-                "c", "cpp", "lua", "python", "css",
-                "javascript", "typescript", "gitignore",
-                "gitattributes", "rust", "yaml",
-            },
+	config = function()
+		require("nvim-treesitter").setup()
 
-            sync_install = false,
-            auto_install = true,
+		require("nvim-treesitter").install({
+			"c",
+			"cpp",
+			"lua",
+			"python",
+			"css",
+			"javascript",
+			"typescript",
+			"gitignore",
+			"gitattributes",
+			"rust",
+			"yaml",
+			"markdown",
+			"markdown_inline",
+		})
 
-            highlight = {
-                enable = true,
-                use_languagetree = true,
-                additional_vim_regex_highlighting = false,
-            },
+		vim.api.nvim_create_autocmd("FileType", {
+			pattern = "*",
+			callback = function()
+				local ft = vim.bo.filetype
+				local lang = vim.treesitter.language.get_lang(ft) or ft
 
-            indent = { enable = true },
-        })
+				-- returns true if a parser is installed/loadable for this lang, false otherwise (no error)
+				if vim.treesitter.language.add(lang) then
+					vim.treesitter.start()
+					vim.wo.foldexpr = "v:lua.vim.treesitter.foldexpr()"
 
-        -- vim.api.nvim_create_autocmd("FileType", {
-        --     group = vim.api.nvim_create_augroup('tree-sitter-enable', { clear = true }),
-        --     callback = function(args)
-        --         local lang = vim.treesitter.language.get_lang(args.match)
-        --         if not lang then return end
-        --
-        --         if vim.treesitter.query.get(lang, 'highlights') then vim.treesitter.start(args.buf) end
-        --
-        --         if vim.treesitter.query.get(lang, 'indents') then
-        --             vim.opt_local.indentexpr = 'v:lua.require("nvim-treesitter").indentexpr()'
-        --         end
-        --
-        --         if vim.treesitter.query.get(lang, 'folds') then
-        --             vim.opt_local.foldmethod = 'expr'
-        --             vim.opt_local.foldexpr = 'v:lua.vim.treesitter.foldexpr()'
-        --         end
-        --     end,
-        -- })
-    end
+					-- only use treesitter indent if the language has indent queries
+					-- otherwise it indents everything to column 0 (e.g. qmljs)
+					if vim.treesitter.query.get(lang, "indents") then
+						vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+					end
+				end
+			end,
+		})
+	end,
 }
